@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Электронное портфолио студента</title>
+<style>
+  :root{
+    --ink:#1f2430; --muted:#5b6472; --line:#e3e8ef; --line-strong:#cdd6e2;
+    --bg:#f4f7fb; --card:#ffffff;
+    --accent:#2563eb; --accent-soft:#e8f1fe; --accent-2:#7c3aed;
+    --ok:#15803d; --ok-bg:#e7f6ee;
+    --warn:#b45309; --warn-bg:#fdf3e3;
+    --bad:#b91c1c; --bad-bg:#fdeaea;
+    --draft:#475569; --draft-bg:#eef1f5;
+    --shadow:0 1px 2px rgba(31,36,48,.05), 0 6px 16px rgba(31,36,48,.06);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:14px}
+  header{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;padding:18px 24px;box-shadow:0 10px 24px rgba(37,99,235,.25)}
+  header h1{margin:0;font-size:20px;letter-spacing:.2px}
+  header p{margin:5px 0 0;font-size:13px;opacity:.92;max-width:760px}
+  .wrap{max-width:1020px;margin:0 auto;padding:22px 18px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:9px;color:#111827}
+  .card h2:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;flex:none}
+  .card h2.nth:before{background:var(--accent-2)}
+  .card h2.rev:before{background:var(--warn)}
+  .card h2.sum:before{background:var(--ok)}
+
+  /* Профиль */
+  .profile{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;letter-spacing:.3px;flex:none;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+  .profile .name{font-weight:700;font-size:18px;letter-spacing:.1px}
+  .profile .meta{color:var(--muted);font-size:13px;margin-top:2px}
+  .profile .badge{margin-left:auto;font-size:12px}
+
+  /* Форма */
+  .grid-form{display:grid;gap:10px}
+  .row2{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:start}
+  .row3{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;align-items:start}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;color:var(--ink);width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  textarea{resize:vertical;min-height:64px}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px;align-items:center}
+  button{cursor:pointer;border:1px solid var(--line-strong);background:#fff;border-radius:9px;padding:9px 15px;font-size:13.5px;font-weight:600;color:var(--ink);transition:background .15s,border-color .15s,box-shadow .15s,transform .05s;font-family:inherit}
+  button:hover{background:var(--bg);border-color:var(--accent)}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:#1d4ed8;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+  button.accent{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+  button.accent:hover{background:#6d28d9}
+  button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  button.ghost:hover{background:var(--bg);color:var(--ink)}
+  button:disabled{opacity:.45;cursor:default}
+
+  /* Таблица */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+  th,td{padding:11px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{background:var(--bg);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#374151;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .12s}
+  tbody tr:hover{background:#fafcff}
+  td .muted{font-size:12px;color:var(--muted);margin-top:3px}
+  td .comment{font-size:12px;color:var(--bad);margin-top:5px;font-weight:600}
+  td .cell-title{font-weight:600;font-size:13.5px}
+
+  /* Бейджи и теги — выровнены по базовой линии */
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.2px;color:#fff;white-space:nowrap}
+  .b-draft{background:var(--draft)} .b-review{background:var(--warn)} .b-ok{background:var(--ok)} .b-rej{background:var(--bad)}
+  .tag{display:inline-block;background:var(--accent-soft);border:1px solid #d6e4ff;border-radius:6px;padding:2px 8px;margin:2px 2px 0 0;font-size:11.5px;color:#1e40af;font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+  /* Очередь проверки */
+  .review-item{border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:10px;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+  .review-item .ri-head{flex:1 1 320px;min-width:240px}
+  .review-item .ri-body{flex:2 1 380px;min-width:260px}
+  .review-item .ri-actions{flex:none;display:flex;gap:8px;align-items:center}
+  .review-item b{font-size:13.5px}
+  .review-empty{color:var(--muted);font-size:13px;padding:8px 0}
+
+  /* Сводка */
+  .summary{font-size:13.5px}
+  .summary .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);gap:12px}
+  .summary .row:last-child{border-bottom:none}
+  .summary .row .k{color:var(--muted)}
+  .summary .row .v{font-weight:700;font-variant-numeric:tabular-nums}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line-strong);color:var(--muted)}
+  .pill b{color:var(--ink)}
+
+  /* Подсказки */
+  .how ol{padding-left:20px;line-height:1.85;font-size:13.5px}
+  .how li{margin-bottom:7px}
+  .how code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+  .how b{color:#111827}
+
+  footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center;padding-bottom:20px}
+
+  @media print{
+    header{background:#fff!important;color:#111!important;box-shadow:none;padding:8px 0;border-bottom:1px solid #ccc}
+    .card{box-shadow:none;border:1px solid #ccc;padding:12px}
+    button,.actions,.card:nth-child(3),.card:nth-child(5){display:none}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Электронное портфолио студента</h1>
+</header>
+<div class="wrap">
+
+  <section class="card">
+    <h2>Профиль студента</h2>
+    <div class="profile">
+      <div class="avatar">ПГ</div>
+      <div>
+        <div class="name" id="p-name">Полина Горошко</div>
+        <div class="meta" id="p-meta">Группа ИСиП 3-25 · направление «Информационные системы и программирование» · 2 курс</div>
+      </div>
+  </section>
+
+  <section class="card">
+    <h2 class="nth">Новое достижение</h2>
+    <div class="grid-form">
+      <input id="f-title" placeholder="Название — например: Курсовой проект по базам данных">
+      <div class="row3">
+        <select id="f-cat">
+          <option value="Учебная работа">Учебная работа</option>
+          <option value="Проект">Проект</option>
+          <option value="Публикация">Публикация</option>
+          <option value="Сертификат">Сертификат</option>
+          <option value="Грамота">Грамота</option>
+          <option value="Практика">Практика</option>
+          <option value="Отзыв">Отзыв</option>
+        </select>
+        <input id="f-date" type="date">
+        <input id="f-tags" placeholder="Теги через запятую: SQL, проектирование">
+      </div>
+      <textarea id="f-desc" rows="3" placeholder="Что сделано, чему посвящено, результат — двумя-тремя предложениями"></textarea>
+      <div class="actions">
+        <button class="primary" id="btn-add">Добавить в портфолио</button>
+        <button class="accent" id="btn-export">Сводка для печати / экспорта</button>
+        <button class="ghost" id="btn-reset">Сбросить демо-данные</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="nth">Портфолио — достижения и статусы</h2>
+    <div class="table-wrap"><div id="list" class="muted">Пока пусто — добавьте первое достижение выше.</div></div>
+  </section>
+
+  <section class="card">
+    <h2 class="rev">Очередь проверки — роль эксперта</h2>
+    <div class="summary" id="review-count"></div>
+    <div id="review-list"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="sum">Сводка портфолио</h2>
+    <div class="summary">
+      <div class="row"><span class="k">Всего достижений</span><span class="v" id="s-total">0</span></div>
+      <div class="row"><span class="k">Подтверждено</span><span class="v" id="s-ok">0</span></div>
+      <div class="row"><span class="k">На проверке</span><span class="v" id="s-review">0</span></div>
+      <div class="row"><span class="k">Отклонено</span><span class="v" id="s-rej">0</span></div>
+      <div class="row"><span class="k">Черновики</span><span class="v" id="s-draft">0</span></div>
+    </div>
+    <div class="pills" id="s-pills"></div>
+    <div class="actions"><button class="primary" id="btn-print">Открыть версию для печати</button></div>
+  </section>
+
+  <section class="card how">
+  </section>
+
+</div>
+
+<div id="print-window" style="display:none"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+const achievements = [];
+let nextId = 1;
+
+const STATUS = { draft:"Черновик", review:"На проверке", ok:"Подтверждено", rej:"Отклонено" };
+const statusClass = { draft:"b-draft", review:"b-review", ok:"b-ok", rej:"b-rej" };
+const statusDot = { draft:"var(--draft)", review:"var(--warn)", ok:"var(--ok)", rej:"var(--bad)" };
+
+function logEvent(a, from, to, author, comment){
+  a.history.push({ at:new Date().toISOString(), from, to, author, comment });
+}
+
+function addAchievement(title, cat, date, desc, tags){
+  const a = {
+    id: nextId++, category: cat, title: title, date: date, desc: desc,
+    tags: tags.split(",").map(t=>t.trim()).filter(Boolean),
+    status: "draft", expertComment: "", files: [], history: []
+  };
+  logEvent(a, null, "draft", "студент", "Достижение создано");
+  achievements.push(a);
+  renderAll();
+}
+
+function setStatus(id, to, author, comment){
+  const a = achievements.find(x=>x.id===id);
+  if(!a) return;
+  const from = a.status;
+  a.status = to;
+  if(comment) a.expertComment = comment;
+  logEvent(a, from, to, author, comment||"");
+  renderAll();
+}
+function sendToReview(id){ setStatus(id, "review", "студент", "Отправлено на проверку"); }
+function approve(id){ setStatus(id, "ok", "эксперт", "Подтверждено без замечаний"); }
+function reject(id, comment){ setStatus(id, "rej", "эксперт", comment||"Отклонено экспертом"); }
+
+function addFile(id, name, size){
+  const a = achievements.find(x=>x.id===id);
+  if(!a) return;
+  a.files.push({ name:name, size:size, replaced:false });
+  renderAll();
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
+
+function badge(status){
+  return `<span class="badge ${statusClass[status]}"><span class="dot" style="background:${statusDot[status]}"></span>${STATUS[status]}</span>`;
+}
+
+function renderList(){
+  const el = $("list");
+  if(!achievements.length){ el.innerHTML = "Пока пусто — добавьте первое достижение выше."; return; }
+  el.innerHTML = `<table>
+    <thead><tr><th>Статус</th><th>Категория</th><th>Название</th><th>Дата</th><th>Теги</th><th>Вложения</th><th style="text-align:right">Действия</th></tr></thead>
+    <tbody>${achievements.map(a=>`
+      <tr>
+        <td>${badge(a.status)}</td>
+        <td style="font-weight:600;color:#374151">${esc(a.category)}</td>
+        <td>
+          <div class="cell-title">${esc(a.title)}</div>
+          <div class="muted">${esc(a.desc)}</div>
+          ${a.expertComment?`<div class="comment">Комментарий эксперта: ${esc(a.expertComment)}</div>`:`<div class="muted">Комментариев нет</div>`}
+        </td>
+        <td>${a.date?`<span style="white-space:nowrap">${esc(a.date)}</span>`:"—"}</td>
+        <td>${a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")||"—"}</td>
+        <td><ul style="list-style:none;margin:0;padding:0;font-size:12px">${a.files.map(f=>`<li style="padding-left:15px;position:relative;margin:2px 0"><span style="position:absolute;left:0">📎</span>${esc(f.name)} · ${f.size}</li>`).join("")||"<li>нет вложений</li>"}</ul></td>
+        <td style="text-align:right;white-space:nowrap">
+          ${a.status==="draft" ? `<button class="primary" onclick="sendToReview(${a.id})">На проверку</button>` : ""}
+          ${a.status==="rej" ? `<button class="accent" onclick="sendToReview(${a.id})">Исправить → на проверку</button>` : ""}
+          <button class="ghost" onclick="addDemoFile(${a.id})">+файл</button>
+        </td>
+      </tr>`).join("")}</tbody></table>`;
+}
+
+function renderReview(){
+  const queue = achievements.filter(a=>a.status==="review");
+  $("review-count").innerHTML = `Ожидают проверки: <b>${queue.length}</b>`;
+  $("review-list").innerHTML = queue.length ? queue.map(a=>`
+    <div class="review-item">
+      <div class="ri-head">
+        <b>${esc(a.title)}</b> ${badge(a.status)}
+        <div class="muted" style="margin-top:3px">${esc(a.category)} · ${a.date||"—"}</div>
+      </div>
+      <div class="ri-body">
+        <div class="muted" style="font-size:12.5px">${esc(a.desc)}</div>
+        <div style="margin-top:5px">${a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join(" ")}</div>
+      </div>
+      <div class="ri-actions">
+        <button class="primary" onclick="approve(${a.id})">Подтвердить</button>
+        <button onclick="promptReject(${a.id})">Отклонить</button>
+      </div>
+    </div>`).join("") : `<div class="review-empty">Очередь пуста — отправьте достижение на проверку из таблицы портфолио.</div>`;
+}
+
+function renderSummary(){
+  const c = { total:achievements.length, ok:0, review:0, rej:0, draft:0 };
+  for(const a of achievements) c[a.status==="ok"?"ok":a.status==="review"?"review":a.status==="rej"?"rej":"draft"]++;
+  $("s-total").textContent = c.total;
+  $("s-ok").textContent = c.ok;
+  $("s-review").textContent = c.review;
+  $("s-rej").textContent = c.rej;
+  $("s-draft").textContent = c.draft;
+  $("s-pills").innerHTML = `
+    <span class="pill">Подтверждено: <b>${c.ok}</b></span>
+    <span class="pill">На проверке: <b>${c.review}</b></span>
+    <span class="pill">Отклонено: <b>${c.rej}</b></span>
+    <span class="pill">Черновики: <b>${c.draft}</b></span>`;
+}
+
+function renderAll(){ renderList(); renderReview(); renderSummary(); }
+
+function exportSummary(){
+  const win = window.open("", "_blank");
+  if(!win){ alert("Браузер заблокировал всплывающее окно — разрешите его для экспорта."); return; }
+  const byCat = {};
+  for(const a of achievements){ (byCat[a.category] = byCat[a.category]||[]).push(a); }
+  win.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Сводка портфолио</title>
+  <style>body{font-family:"Segoe UI",Arial,sans-serif;max-width:940px;margin:26px auto;font-size:13.5px;color:#1f2430}
+  h1{font-size:19px;border-bottom:2px solid #2563eb;padding-bottom:8px} h2{font-size:15px;margin:22px 0 8px;color:#374151}
+  table{border-collapse:collapse;width:100%;margin-bottom:14px} th,td{border:1px solid #d6dde5;padding:8px 11px;text-align:left;vertical-align:top} th{background:#f4f7fb;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+  .ok{background:#15803d}.review{background:#b45309}.rej{background:#b91c1c}.draft{background:#475569}
+  .meta{color:#5b6472;font-size:12.5px}</style></head><body>
+  <h1>Сводка электронного портфолио</h1>
+  <div class="meta">Студент: Полина Горошко · Группа ИСиП 3-25 Составлено: ${new Date().toLocaleDateString("ru-RU")}</div>
+  ${Object.entries(byCat).map(([cat,items])=>`<h2>${esc(cat)} (${items.length})</h2><table><thead><tr><th>Название</th><th>Дата</th><th>Статус</th><th>Теги</th></tr></thead><tbody>
+  ${items.map(a=>`<tr><td>${esc(a.title)}</td><td>${a.date||"—"}</td><td><span class="badge ${a.status==="ok"?"ok":a.status==="review"?"review":a.status==="rej"?"rej":"draft"}">${STATUS[a.status]}</span></td><td>${a.tags.join(", ")||"—"}</td></tr>`).join("")}
+  </tbody></table>`).join("")}
+  <p style="margin-top:20px;color:#5b6472">Всего достижений: ${achievements.length} · Подтверждено: ${cOk()}</p>
+  </body></html>`);
+  win.document.close();
+  function cOk(){ return achievements.filter(a=>a.status==="ok").length; }
+}
+
+function promptReject(id){
+  const comment = prompt("Комментарий эксперта (обязателен при отклонении):", "Уточните описание и приложите подтверждающий файл.");
+  if(comment === null) return;
+  if(!comment.trim()){ alert("Отклонение без комментария невозможно — требование раздела 2."); return; }
+  reject(id, comment.trim());
+}
+function addDemoFile(id){
+  const names = ["kursovaya_bd.pdf","otzyv_praktika.pdf","sertifikat_sql.pdf","gramota_olimpiada.jpg","proekt_3d_print.stl"];
+  const name = names[Math.floor(Math.random()*names.length)];
+  addFile(id, name, (120 + Math.floor(Math.random()*800)) + " КБ");
+}
+
+$("btn-add").onclick = ()=>{
+  const title = $("f-title").value.trim(), date = $("f-date").value, desc = $("f-desc").value.trim();
+  if(!title){ alert("Укажите название достижения."); return; }
+  addAchievement(title, $("f-cat").value, date, desc, $("f-tags").value);
+  $("f-title").value = ""; $("f-date").value = ""; $("f-desc").value = ""; $("f-tags").value = "";
+};
+$("btn-export").onclick = exportSummary;
+$("btn-print").onclick = exportSummary;
+$("btn-reset").onclick = ()=>{
+  achievements.length = 0; nextId = 1;
+  seedDemo();
+  renderAll();
+};
+
+function seedDemo(){
+  addAchievement("Курсовой проект: база данных успеваемости", "Учебная работа", "2026-05-20", "Спроектирована и реализована реляционная БД учёта успеваемости, 6 таблиц, SQL-запросы для сводок.", "SQL, проектирование, базы данных");
+  addAchievement("Сертификат: основы веб-разработки", "Сертификат", "2026-03-12", "Онлайн-курс 72 часа, итоговый проект — форма записи на консультацию.", "веб, курс");
+  addAchievement("Публикация: тезисы о модели данных портфолио", "Публикация", "2026-04-08", "Тезисы в сборнике студенческой конференции, соавтор — руководитель направления.", "публикация, конференция");
+  addFile(1, "kursovaya_bd.pdf", "412 КБ");
+  addFile(2, "sertifikat_web.pdf", "186 КБ");
+}
+seedDemo();
+renderAll();
+</script>
+</body>
+</html>
